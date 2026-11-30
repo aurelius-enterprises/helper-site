@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support - Helper</title>
+<meta name="description" content="Contact the Helper team.">
+<meta name="turnstile-site-key" content="TURNSTILE_SITE_KEY_PLACEHOLDER">
+<link rel="icon" href="/img/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/site.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "CF_ANALYTICS_TOKEN_PLACEHOLDER"}'></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/"><img src="/img/helper-icon.png" alt="" width="40" height="40">Helper</a>
+<nav aria-label="Main"><a href="/beta/">Beta</a><a href="/support/">Support</a><a href="/press/">Press</a></nav>
+</div></header>
+<main id="main"><div class="wrap narrow">
+<h1>Support</h1>
+<p>We are happy to help. Send us a note and we will reply by email.</p>
+<form class="card" data-endpoint="/api/contact" data-success="Thanks! We got your message and will reply soon.">
+<label for="c-name">Name</label><input id="c-name" name="name" type="text" required autocomplete="name">
+<label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email">
+<label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required></textarea>
+<div class="cf-turnstile" data-sitekey="TURNSTILE_SITE_KEY_PLACEHOLDER"></div>
+<p><button type="submit">Send message</button></p>
+<div class="status" role="status" aria-live="polite"></div>
+</form>
+<h2>Or email us</h2>
+<ul>
+<li>General: <a href="mailto:hello@askhelper.app">hello@askhelper.app</a></li>
+<li>Help with the app: <a href="mailto:support@askhelper.app">support@askhelper.app</a></li>
+<li>Privacy and data requests: <a href="mailto:privacy@askhelper.app">privacy@askhelper.app</a></li>
+</ul>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><a href="/">Home</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/support/">Support</a><a href="/press/">Press</a></p>
+<p>&copy; 2026 Aurelius Enterprises LLC. Helper is in a US-only beta.</p>
+</div></footer>
+</body>
+</html>

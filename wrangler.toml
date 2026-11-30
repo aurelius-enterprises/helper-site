@@ -1,0 +1,16 @@
+name = "helper-site"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "helper-site"
+database_id = "00000000-0000-0000-0000-000000000000" # placeholder
+
+[[send_email]]
+name = "CONTACT_EMAIL"
+
+[vars]
+TURNSTILE_SITE_KEY = "placeholder"
+CONTACT_DEST = "placeholder@example.com"
+CF_ANALYTICS_TOKEN = "placeholder"

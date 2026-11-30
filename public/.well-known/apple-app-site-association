@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.aureliusenterprises.helper"],
+        "components": [{ "/": "/join/*" }]
+      }
+    ]
+  }
+}

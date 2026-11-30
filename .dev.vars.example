@@ -1,0 +1,9 @@
+# Copy to .dev.vars. Never commit real secrets.
+RESEND_API_KEY=
+TURNSTILE_SECRET=
+SITE_URL=http://localhost:8788
+FROM_EMAIL=Helper <hello@example.com>
+CONTACT_DEST=you@example.com
+IP_SALT=random-long-string  # required
+ACCESS_TEAM_DOMAIN=yourteam.cloudflareaccess.com
+ACCESS_AUD=access-application-aud-tag
