@@ -4,11 +4,6 @@ import { verifyTurnstile } from '../_lib/turnstile.js';
 import { rateLimit } from '../_lib/ratelimit.js';
 import { sendMail } from '../_lib/mail.js';
 
-async function placeFor(env, id) {
-  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM waitlist WHERE confirmed_at IS NOT NULL AND id < ?').bind(id).first();
-  return (r?.n ?? 0) + 1;
-}
-
 async function sendConfirmation(env, request, row) {
   const base = siteUrl(env, request);
   const confirm = `${base}/api/confirm?t=${row.confirm_token}`;
@@ -25,14 +20,13 @@ export async function onRequestPost({ request, env }) {
   if (Object.keys(errors).length) return json({ ok: false, error: 'validation', fields: errors }, 400);
 
   const hash = await ipHash(request, env);
+  if (!hash) return json({ ok: false, error: 'server_config' }, 500);
   if (!(await rateLimit(env, `waitlist:${hash}`, 5, 600))) return json({ ok: false, error: 'rate_limited' }, 429);
   if (!(await verifyTurnstile(env, v.turnstile, clientIp(request)))) return json({ ok: false, error: 'turnstile' }, 403);
 
-  const base = siteUrl(env, request);
   let row = await env.DB.prepare('SELECT * FROM waitlist WHERE email = ?').bind(v.email).first();
-  let mail = null;
   if (row) {
-    if (!row.confirmed_at) mail = await sendConfirmation(env, request, row);
+    if (!row.confirmed_at) await sendConfirmation(env, request, row);
   } else {
     let referredBy = null;
     if (v.ref) {
@@ -51,9 +45,9 @@ export async function onRequestPost({ request, env }) {
       if (!/unique/i.test(String(e && e.message))) throw e;
     }
     row = await env.DB.prepare('SELECT * FROM waitlist WHERE email = ?').bind(v.email).first();
-    mail = await sendConfirmation(env, request, row);
+    await sendConfirmation(env, request, row);
   }
 
-  const status = mail && mail.pending ? 'saved_confirmation_pending' : 'confirmation_sent';
-  return json({ ok: true, status, place: await placeFor(env, row.id), referralUrl: `${base}/?ref=${row.referral_code}` });
+  // Same constant response for new and existing emails: no row data (place, referral code) leaks.
+  return json({ ok: true, status: 'check_your_email' });
 }

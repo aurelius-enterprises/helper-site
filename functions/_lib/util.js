@@ -34,7 +34,8 @@ export function clientIp(request) {
 }
 
 export async function ipHash(request, env) {
-  return (await sha256Hex(`${env.IP_SALT || 'helper'}|${clientIp(request)}`)).slice(0, 32);
+  if (!env.IP_SALT) { console.error('IP_SALT is not set; refusing to hash or store IPs'); return null; }
+  return (await sha256Hex(`${env.IP_SALT}|${clientIp(request)}`)).slice(0, 32);
 }
 
 export function siteUrl(env, request) {

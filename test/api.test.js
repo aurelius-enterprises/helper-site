@@ -26,9 +26,8 @@ test('signup stores lowercase email, pending without RESEND_API_KEY, place 1', a
   const r = await call(waitlist, env, post(W, good()));
   const b = await j(r);
   assert.equal(r.status, 200);
-  assert.equal(b.status, 'saved_confirmation_pending');
-  assert.equal(b.place, 1);
-  assert.match(b.referralUrl, /^https:\/\/example\.test\/\?ref=[a-z0-9]{8}$/);
+  assert.deepEqual(b, { ok: true, status: 'check_your_email' });
+  assert.match(env.DB.raw.prepare('SELECT referral_code c FROM waitlist').get().c, /^[a-z0-9]{8}$/);
   assert.equal(env.DB.raw.prepare('SELECT email FROM waitlist').get().email, 'a@example.com');
 });
 
@@ -36,7 +35,7 @@ test('mail sent via Resend with confirm and unsubscribe links', async () => {
   const calls = [];
   const env = makeEnv({ RESEND_API_KEY: 'k', __fetch: async (u, o) => { calls.push([u, JSON.parse(o.body)]); return { ok: true }; } });
   const b = await j(await call(waitlist, env, post(W, good())));
-  assert.equal(b.status, 'confirmation_sent');
+  assert.equal(b.status, 'check_your_email');
   assert.match(calls[0][1].text, /\/api\/confirm\?t=/);
   assert.match(calls[0][1].text, /\/api\/unsubscribe\?t=/);
 });
@@ -46,7 +45,7 @@ test('dedupe: same email gives one row; resend only while unconfirmed', async ()
   const env = makeEnv({ RESEND_API_KEY: 'k', __fetch: async () => { calls.push(1); return { ok: true }; } });
   await call(waitlist, env, post(W, good()));
   const r2 = await j(await call(waitlist, env, post(W, good({ email: 'a@example.com' }))));
-  assert.equal(r2.ok, true);
+  assert.deepEqual(r2, { ok: true, status: 'check_your_email' });
   assert.equal(calls.length, 2);
   assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM waitlist').get().n, 1);
   env.DB.raw.exec("UPDATE waitlist SET confirmed_at = 'x'");
@@ -86,8 +85,8 @@ test('turnstile failure rejected; injectable verifier', async () => {
 
 test('referral code recorded; confirm sets place and redirects; unsubscribe hard deletes', async () => {
   const env = makeEnv();
-  const a = await j(await call(waitlist, env, post(W, good({ email: 'a@example.com' }))));
-  const code = a.referralUrl.split('ref=')[1];
+  await call(waitlist, env, post(W, good({ email: 'a@example.com' })));
+  const code = env.DB.raw.prepare('SELECT referral_code c FROM waitlist WHERE id = 1').get().c;
   await call(waitlist, env, post(W, good({ email: 'b@example.com', ref: code }), { ip: '4.4.4.4' }));
   const rows = env.DB.raw.prepare('SELECT * FROM waitlist ORDER BY id').all();
   assert.equal(rows[1].referred_by, code);
@@ -122,14 +121,60 @@ test('contact: validates, stores, degrades to saved, forwards when bound', async
   assert.ok(!/\r\nBcc:/.test(sent[0].raw.split('\r\n\r\n')[0]));
 });
 
-test('admin: 403 without Access header, aggregates with it, csv escapes', async () => {
+async function jwtSetup(over = {}) {
+  const kp = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+  const jwk = { ...(await crypto.subtle.exportKey('jwk', kp.publicKey)), kid: 'k1' };
+  const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+  const domain = 'team.cloudflareaccess.com';
+  const claims = { aud: ['AUD1'], iss: `https://${domain}`, exp: Math.floor(Date.now() / 1000) + 600, ...over };
+  const head = b64({ alg: 'RS256', kid: 'k1' });
+  const signed = `${head}.${b64(claims)}`;
+  const sig = Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', kp.privateKey, new TextEncoder().encode(signed))).toString('base64url');
+  return { jwt: `${signed}.${sig}`, access: { ACCESS_TEAM_DOMAIN: domain, ACCESS_AUD: 'AUD1', __fetch: async () => ({ ok: true, json: async () => ({ keys: [jwk] }) }) } };
+}
+
+test('admin auth verifies the Access JWT and fails closed', async () => {
+  const { accessOk } = await import('../functions/admin/_auth.js');
+  const req = (jwt) => new Request('https://example.test/admin', { headers: jwt ? { 'cf-access-jwt-assertion': jwt } : {} });
+  const g = await jwtSetup();
+  assert.equal(await accessOk(req(g.jwt), g.access), true);
+  assert.equal(await accessOk(req(null), g.access), false);
+  assert.equal(await accessOk(req(g.jwt), { ...g.access, ACCESS_AUD: 'other' }), false, 'wrong aud');
+  assert.equal(await accessOk(req(g.jwt), { ACCESS_TEAM_DOMAIN: g.access.ACCESS_TEAM_DOMAIN, __fetch: g.access.__fetch }), false, 'no aud configured');
+  assert.equal(await accessOk(req(g.jwt), {}), false, 'unconfigured');
+  const parts = g.jwt.split('.'); parts[1] = Buffer.from(JSON.stringify({ aud: ['AUD1'], iss: `https://${g.access.ACCESS_TEAM_DOMAIN}`, exp: 9999999999, x: 1 })).toString('base64url');
+  assert.equal(await accessOk(req(parts.join('.')), g.access), false, 'tampered');
+  const old = await jwtSetup({ exp: 1 });
+  assert.equal(await accessOk(req(old.jwt), old.access), false, 'expired');
+  const badIss = await jwtSetup({ iss: 'https://evil.example' });
+  assert.equal(await accessOk(req(badIss.jwt), badIss.access), false, 'iss');
+});
+
+test('rate limit window resets and counts atomically', async () => {
+  const { rateLimit } = await import('../functions/_lib/ratelimit.js');
   const env = makeEnv();
+  for (let i = 0; i < 3; i++) assert.equal(await rateLimit(env, 'k', 3, 60, 1000000), true);
+  assert.equal(await rateLimit(env, 'k', 3, 60, 1000000), false);
+  assert.equal(await rateLimit(env, 'k', 3, 60, 1000000 + 61000), true);
+});
+
+test('missing IP_SALT refuses to store signups', async () => {
+  const env = makeEnv({ IP_SALT: '' });
+  const r = await call(waitlist, env, post(W, good()));
+  assert.equal(r.status, 500);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM waitlist').get().n, 0);
+});
+
+test('admin: 403 without Access header, aggregates with it, csv escapes', async () => {
+  const g = await jwtSetup();
+  const env = makeEnv(g.access);
   const url = 'https://example.test/admin';
   assert.equal((await call(adminPage, env, new Request(url))).status, 403);
   assert.equal((await call(adminCsv, env, new Request(url + '/export.csv'))).status, 403);
-  const a = await j(await call(waitlist, env, post(W, good({ email: 'a@example.com', founding: true, wtp: '10', source: '<script>' }))));
-  await call(waitlist, env, post(W, good({ email: '+b@example.com', platform: 'android', ref: a.referralUrl.split('ref=')[1] }), { ip: '5.5.5.5' }));
-  const h = { 'cf-access-jwt-assertion': 'jwt' };
+  await call(waitlist, env, post(W, good({ email: 'a@example.com', founding: true, wtp: '10', source: '<script>' })));
+  const rc = env.DB.raw.prepare('SELECT referral_code c FROM waitlist WHERE id = 1').get().c;
+  await call(waitlist, env, post(W, good({ email: '+b@example.com', platform: 'android', ref: rc }), { ip: '5.5.5.5' }));
+  const h = { 'cf-access-jwt-assertion': g.jwt };
   const page = await (await call(adminPage, env, new Request(url, { headers: h }))).text();
   assert.match(page, /Total signups: <b>2<\/b>/);
   assert.match(page, /Referral rate: <b>50\.0%<\/b>/);

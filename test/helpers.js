@@ -22,7 +22,7 @@ export function makeDB() {
 }
 
 export function makeEnv(extra = {}) {
-  return { DB: makeDB(), SITE_URL: 'https://example.test', TURNSTILE_BYPASS: '1', ...extra };
+  return { DB: makeDB(), SITE_URL: 'https://example.test', TURNSTILE_BYPASS: '1', IP_SALT: 'test-salt', ...extra };
 }
 
 export function post(url, body, { ip = '1.1.1.1', headers = {} } = {}) {

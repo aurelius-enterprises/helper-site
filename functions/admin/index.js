@@ -6,7 +6,7 @@ const one = async (env, sql) => (await env.DB.prepare(sql).first()) || {};
 const all = async (env, sql) => (await env.DB.prepare(sql).all()).results || [];
 
 export async function onRequestGet({ request, env }) {
-  if (!accessOk(request)) return forbidden();
+  if (!(await accessOk(request, env))) return forbidden();
   const totals = await one(env, 'SELECT COUNT(*) AS total, COUNT(confirmed_at) AS confirmed, SUM(CASE WHEN referred_by IS NOT NULL THEN 1 ELSE 0 END) AS referred, SUM(founding_reserved) AS founding FROM waitlist');
   const weeks = await all(env, "SELECT strftime('%Y-W%W', created_at) AS k, COUNT(*) AS n FROM waitlist GROUP BY k ORDER BY k DESC LIMIT 12");
   const platforms = await all(env, 'SELECT platform AS k, COUNT(*) AS n FROM waitlist GROUP BY platform ORDER BY n DESC');

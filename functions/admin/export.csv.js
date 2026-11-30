@@ -8,7 +8,7 @@ const cell = (v) => {
 };
 
 export async function onRequestGet({ request, env }) {
-  if (!accessOk(request)) return forbidden();
+  if (!(await accessOk(request, env))) return forbidden();
   const rows = (await env.DB.prepare('SELECT email, platform, source, utm_source, utm_medium, utm_campaign, referral_code, referred_by, wtp, founding_reserved, confirmed_at, created_at FROM waitlist ORDER BY id').all()).results || [];
   const cols = ['email', 'platform', 'status', 'source', 'utm_source', 'utm_medium', 'utm_campaign', 'referral_code', 'referred_by', 'wtp', 'founding_reserved', 'created_at'];
   const lines = [cols.join(',')];

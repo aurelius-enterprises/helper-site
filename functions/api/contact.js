@@ -37,6 +37,7 @@ export async function onRequestPost({ request, env }) {
   const { errors, value: v } = validateContact(body);
   if (Object.keys(errors).length) return json({ ok: false, error: 'validation', fields: errors }, 400);
   const hash = await ipHash(request, env);
+  if (!hash) return json({ ok: false, error: 'server_config' }, 500);
   if (!(await rateLimit(env, `contact:${hash}`, 5, 600))) return json({ ok: false, error: 'rate_limited' }, 429);
   if (!(await verifyTurnstile(env, v.turnstile, clientIp(request)))) return json({ ok: false, error: 'turnstile' }, 403);
 
