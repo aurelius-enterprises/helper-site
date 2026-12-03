@@ -5,12 +5,13 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "helper-site"
-database_id = "00000000-0000-0000-0000-000000000000" # placeholder
+database_id = "9ea21be6-f4d9-4a2e-8dea-2fe7cf960db5"
 
-[[send_email]]
-name = "CONTACT_EMAIL"
+# send_email is not supported by Pages config; contact is stored in D1 only.
 
 [vars]
-TURNSTILE_SITE_KEY = "placeholder"
-CONTACT_DEST = "placeholder@example.com"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGeknF1-GpL1ssaW"
+CONTACT_DEST = "james.wall95@gmail.com"
+SITE_URL = "https://askhelper.app"
+FROM_EMAIL = "hello@askhelper.app"
 CF_ANALYTICS_TOKEN = "placeholder"
