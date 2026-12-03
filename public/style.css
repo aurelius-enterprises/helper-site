@@ -48,3 +48,7 @@ footer.site{border-top:1px solid var(--line);padding:1.5rem 0;color:var(--muted)
 footer.site a{margin-right:1rem}
 .hp{position:absolute;left:-9999px}
 @media(min-width:42rem){.shots,.features{grid-template-columns:repeat(3,1fr)}h1{font-size:2.6rem}}
+.tablewrap{overflow-x:auto}
+table.processors{border-collapse:collapse;width:100%;font-size:.9rem}
+table.processors th,table.processors td{padding:.5rem;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.headline{font-size:1.25rem;font-weight:700;line-height:1.4}
