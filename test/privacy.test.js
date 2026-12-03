@@ -8,7 +8,7 @@ const decode = (s) => s.replace(/&amp;/g, '&').replace(/&mdash;/g, '—').trim()
 
 function rows() {
   const out = {};
-  for (const m of html.matchAll(/<tr data-id="([^"]+)"><th scope="row"[^>]*>(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)) {
+  for (const m of html.matchAll(/<tr data-id="([^"]+)"><th scope="row"[^>]*>(.*?)<\/th><td[^>]*>(.*?)<\/td><td[^>]*>(.*?)<\/td><td[^>]*>(.*?)<\/td><\/tr>/g)) {
     out[m[1]] = { name: decode(m[2]), purpose: decode(m[3]), sent: decode(m[4]), retention: decode(m[5]) };
   }
   return out;
