@@ -1,0 +1,154 @@
+{
+  "_readme": "Customer-facing processor list for public/privacy/. Derived from catalog/third_parties.yaml in aurelius-enterprises/personal-agent (see README, 'Refreshing processors.json'). Wording is plain-words and hand-edited; test/privacy.test.js checks the privacy page table matches this file.",
+  "source": "personal-agent catalog/third_parties.yaml (branch data-flow-inventory, PR #422), 2026-12-03",
+  "skipped": {
+    "telegram": "James's own dev/ops chat; never a user's data",
+    "github": "source code and CI; no user data",
+    "package_registries": "library downloads; nothing about a person",
+    "openrouter": "optional model providers, not in use",
+    "notion": "owner-only, not offered to users",
+    "fantasy_sports": "owner-only, not offered to users"
+  },
+  "processors": [
+    {
+      "id": "anthropic",
+      "name": "Anthropic (Claude)",
+      "purpose": "Does the thinking behind Helper's plans, briefs, mail sorting, chat and research.",
+      "sent": "The text Helper builds from what you shared: mail lines (sender, subject, a short snippet), event titles and times, goals, tasks, notes, and what you type in chat.",
+      "retention": "Kept up to 30 days under our API terms and not used to train its models. We plan to ask them not to keep it at all."
+    },
+    {
+      "id": "google",
+      "name": "Google (Gmail, Calendar, Contacts)",
+      "purpose": "Lets Helper read your mail, calendar and contacts, only after you connect them.",
+      "sent": "Sign-in tokens and read requests. Mail is read-only unless you separately allow more.",
+      "retention": "Your data stays in your Google account. We're confirming this."
+    },
+    {
+      "id": "google_places_routes",
+      "name": "Google Maps Platform",
+      "purpose": "Looks up places and travel times, and finds elections and ballots for your home address.",
+      "sent": "Place names, addresses (including home, for ballots) and trip start and end points.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft (Outlook, Calendar)",
+      "purpose": "Lets Helper read your Microsoft mail and calendar, only after you connect them.",
+      "sent": "Sign-in tokens and read requests.",
+      "retention": "Your data stays in your Microsoft account. We're confirming this."
+    },
+    {
+      "id": "plaid",
+      "name": "Plaid",
+      "purpose": "Lets Helper read bank balances and transactions, only after you link a bank. Read-only.",
+      "sent": "Link tokens and read requests; transactions come back to Helper.",
+      "retention": "Plaid keeps data under its own policy; access ends when you disconnect. We're confirming this."
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "purpose": "Lets Helper read your listening and playlists to suggest music, only after you connect it.",
+      "sent": "Sign-in tokens and read requests.",
+      "retention": "Your data stays in Spotify. We're confirming this."
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl",
+      "purpose": "Fetches a public web page Helper cannot open directly while researching for you.",
+      "sent": "The address of the public page. The address itself can hint at what you are researching.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "serpapi",
+      "name": "SerpApi",
+      "purpose": "Gets shopping prices, flights and hotel rates for things you asked about.",
+      "sent": "Search words (product, route, dates, place). No account identity.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "brave_search",
+      "name": "Brave Search",
+      "purpose": "Searches the web for research tasks.",
+      "sent": "Search words.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "duckduckgo",
+      "name": "DuckDuckGo",
+      "purpose": "Backup web search for research tasks.",
+      "sent": "Search words.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "weather_geocoding",
+      "name": "Open-Meteo, weather.gov and Nager.Date",
+      "purpose": "Weather forecasts, turning a town name into a map point, and public holidays.",
+      "sent": "A town or place name, coordinates, dates and a country code.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "civic_data",
+      "name": "US Census geocoder, Open States and Legistar",
+      "purpose": "Finds your districts and legislators and reads local council agendas.",
+      "sent": "Your home coordinates, or a city or council name.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "openstreetmap",
+      "name": "OpenStreetMap (Overpass)",
+      "purpose": "Lists named places around home for local suggestions, about once a month.",
+      "sent": "An area around your home coordinates.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "events_tickets",
+      "name": "Ticketmaster and SeatGeek",
+      "purpose": "Shows events near you and ticket price ranges. Nothing is bought.",
+      "sent": "A city or coordinates, artist or team names, dates.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "groupme",
+      "name": "GroupMe",
+      "purpose": "Reads your GroupMe chats as a message source, only if you connect it.",
+      "sent": "An access token and read requests.",
+      "retention": "Your messages stay in GroupMe."
+    },
+    {
+      "id": "public_sites",
+      "name": "Public reference, review, retail, local news and class-schedule sites",
+      "purpose": "Helper reads public pages (no sign-in, never buys) for research, shopping, local and class tasks.",
+      "sent": "A page request. The page address can hint at the topic.",
+      "retention": "Each site keeps its own server logs. We're confirming this."
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "purpose": "Collects error reports so we can fix bugs. Off unless you allow it.",
+      "sent": "Where in the program an error happened and its kind. Never the content of your data.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "posthog",
+      "name": "PostHog",
+      "purpose": "Counts how Helper is used. Off unless you allow it.",
+      "sent": "Which commands ran and whether they worked, daily counts, model name, duration and cost. Never the content of your data.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "purpose": "Hosts this site, our DNS, and the mailbox that receives mail you forward to your Helper inbox.",
+      "sent": "Site visits, and mail you choose to forward to your Helper inbox address.",
+      "retention": "We're confirming this."
+    },
+    {
+      "id": "resend",
+      "name": "Resend",
+      "purpose": "Sends our emails, such as waitlist confirmation.",
+      "sent": "Your email address and the message text.",
+      "retention": "We're confirming this."
+    }
+  ]
+}

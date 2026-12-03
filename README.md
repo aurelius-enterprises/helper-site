@@ -17,3 +17,19 @@ Put `/admin*` behind Cloudflare Access.
 - [ ] Legal review of `/privacy` and `/terms` (drafts).
 
 Tests: `npm test` (`node --test test/*.test.js`).
+
+## Refreshing processors.json
+
+`data/processors.json` is the customer-facing processor list behind the table in `public/privacy/index.html`. It is derived
+(and re-worded in plain words) from `catalog/third_parties.yaml` in `aurelius-enterprises/personal-agent` (source of truth,
+with `docs/DATA_FLOWS.md`). To refresh: read the yaml, update `data/processors.json` (skip internal-only entries: see its
+`skipped` list), then update the `<tr data-id=...>` rows in the privacy page to match word for word. `npm test` fails if they differ.
+
+## Lawyer checklist
+
+- [ ] The processor list (`data/processors.json` / privacy table): complete, correctly described, correct role (processor vs. service provider).
+- [ ] Retention lines: Anthropic "up to 30 days" and every "We're confirming this." entry once confirmed.
+- [ ] "Never used to train AI": true on the API key we use for guests; confirm wording and any consumer-subscription use.
+- [ ] "Never sold" and "no ads" wording, against the affiliate-links section.
+- [ ] Any comparative or marketing wording on `/privacy/how-we-treat-your-information/` (none names a competitor; confirm).
+- [ ] Backups "within 14 days" and the deletion route.
