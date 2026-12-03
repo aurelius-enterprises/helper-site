@@ -15,7 +15,7 @@
       "name": "Anthropic (Claude)",
       "purpose": "Does the thinking behind Helper's plans, briefs, mail sorting, chat and research.",
       "sent": "The text Helper builds from what you shared: mail lines (sender, subject, a short snippet), event titles and times, goals, tasks, notes, and what you type in chat.",
-      "retention": "Kept up to 30 days under our API terms and not used to train its models. We are asking about zero retention."
+      "retention": "Kept up to 30 days under our API terms and not used to train its models. We plan to ask them not to keep it at all."
     },
     {
       "id": "google",
